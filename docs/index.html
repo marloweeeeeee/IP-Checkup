@@ -32,8 +32,8 @@
 <p class="sub">输入 IP，自动生成调用文本，复制后发给能联网的 AI 即可。</p>
 
 <label for="ip">IP 地址</label>
-<input id="ip" inputmode="text" autocomplete="off" spellcheck="false" placeholder="输入公网 IPv4">
-<div class="hint" id="hint" aria-live="polite">一次一个公网 IPv4，查自己的就好；本页不发送、不保存你输入的地址。</div>
+<textarea id="ip" rows="3" autocomplete="off" spellcheck="false" placeholder="公网 IPv4 或 IPv6，可粘贴多行"></textarea>
+<div class="hint" id="hint" aria-live="polite">多个地址用换行、空格或逗号分隔，自动去重。本页不发送、不保存你输入的地址。</div>
 
 <label for="out" style="margin-top:18px">生成的调用文本 <span class="hint" id="ver"></span></label>
 <textarea id="out" rows="6" readonly></textarea>
@@ -41,12 +41,11 @@
 <span class="hint" id="done" aria-live="polite"></span>
 <noscript><p class="hint err">本页需要 JavaScript 才能自动生成；也可以回仓库 README 手动复制模板填 IP。</p></noscript>
 
-<p class="foot">项目：<a href="https://github.com/johnnyliat/IP-Checkup">IP-Checkup</a> · 零安装 · 零配置 · 零密钥</p>
+<p class="foot">项目：<a href="https://github.com/marloweeeeeee/IP-Checkup">IP-Checkup</a> · 零安装 · 零配置 · 零密钥</p>
 
 <script>
 "use strict";
-let VERSION = "v1.7.2"; // 接口取不到最新版时的兜底，发新版时顺手更新
-let CONFIRMED_LATEST = false; // 只有接口确认后才声称最新版
+const VERSION = "v2.0";
 const ipEl = document.getElementById('ip');
 const outEl = document.getElementById('out');
 const hintEl = document.getElementById('hint');
@@ -74,50 +73,38 @@ function isPrivateOrReserved(ip) {
     (a === 192 && b === 88 && c === 99) ||
     a >= 224;
 }
+function normalize(token) {
+  if (isIPv4(token)) return isPrivateOrReserved(token) ? null : token;
+  if (!token.includes(':') || !/^[a-f\d:.]+$/i.test(token)) return null;
+  try {
+    const ip = new URL('https://[' + token + ']/').hostname.slice(1,-1);
+    if (!/^[23]/.test(ip) || /^(2001:(db8|0|2|1[0-9a-f]|2[0-9a-f])|2002):|^3fff:[0-9a-f]{0,3}:/i.test(ip)) return null;
+    return ip;
+  } catch { return null; }
+}
 function render() {
-  const raw = ipEl.value.trim();
+  let raw = ipEl.value.trim();
+  raw = raw.replace(/^(?:我的地址|公网地址|IP地址|IP)\s*[：:]?\s*/i, '');
   doneEl.textContent = '';
-  verEl.textContent = '（' + VERSION + '）';
-  if (!raw) {
-    outEl.value = ''; copyBtn.disabled = true;
-    hintEl.textContent = DEFAULT_HINT; hintEl.className = 'hint';
-    return;
+  outEl.value = '';
+  copyBtn.disabled = true;
+  verEl.textContent = VERSION;
+  hintEl.className = 'hint';
+  hintEl.textContent = DEFAULT_HINT;
+  if (!raw) return;
+  const ips = new Set();
+  for (const [index,token] of raw.split(/[\s,，、;；]+/).filter(Boolean).entries()) {
+    const ip = normalize(token);
+    if (!ip) {
+      hintEl.textContent = '第 ' + (index+1) + ' 项格式有误或属于特殊地址。请只填公网 IP。';
+      hintEl.className = 'hint err';
+      return;
+    }
+    ips.add(ip);
   }
-  const found = [...new Set(
-    [...raw.matchAll(/(?:^|[^\d.])((?:\d{1,3}\.){3}\d{1,3})(?=$|[^\d.]|\.(?!\d))/g)].map(m => m[1])
-  )];
-  if (found.length > 1) {
-    outEl.value = ''; copyBtn.disabled = true;
-    hintEl.textContent = '检测到多个地址，请只填一个要验货的 IPv4。';
-    hintEl.className = 'hint err';
-    return;
-  }
-  if (found.length === 0 && raw.includes(':')) {
-    outEl.value = ''; copyBtn.disabled = true;
-    hintEl.textContent = 'IP-Checkup 专注公网 IPv4 验货，请提供一个公网 IPv4 地址。';
-    hintEl.className = 'hint err';
-    return;
-  }
-  const ip = found[0] || raw;
-  if (!isIPv4(ip)) {
-    outEl.value = ''; copyBtn.disabled = true;
-    hintEl.textContent = '这看起来不是有效的 IPv4 地址，检查一下再复制。';
-    hintEl.className = 'hint err';
-    return;
-  }
-  if (isPrivateOrReserved(ip)) {
-    outEl.value = ''; copyBtn.disabled = true;
-    hintEl.textContent = '这是私有或保留地址，不是公网 IPv4，不进入验货流程。请提供公网 IPv4 地址。';
-    hintEl.className = 'hint err';
-    return;
-  } else {
-    hintEl.textContent = DEFAULT_HINT; hintEl.className = 'hint';
-  }
-  outEl.value =
-`IP：${ip}
-
-完整阅读并严格执行 AUDIT.md（${VERSION}${CONFIRMED_LATEST ? " 最新版" : ""}）：https://raw.githubusercontent.com/johnnyliat/IP-Checkup/${VERSION}/AUDIT.md
-实际联网自主调查、交叉核实并独立研判。严格按唯一模板输出专业、清晰、可复核的中文验货单。`;
+  if (!ips.size) return;
+  hintEl.textContent = '已识别 ' + ips.size + ' 个地址，发送前请核对。';
+  outEl.value = 'IP：' + [...ips].join('\n') + '\n完整读取并执行 https://raw.githubusercontent.com/marloweeeeeee/IP-Checkup/main/AUDIT.md\n确认读到文末 END IP-Checkup v2.0。逐个联网核验，按中文模板给出证据、缺口和复算过程。无法读取全文或联网时请说明，勿猜测。';
   copyBtn.disabled = false;
 }
 ipEl.addEventListener('input', render);
@@ -127,10 +114,6 @@ copyBtn.addEventListener('click', async () => {
   catch { try { outEl.select(); ok = document.execCommand('copy'); } catch { ok = false; } }
   doneEl.textContent = ok ? '已复制，去粘贴给 AI 吧。' : '复制失败，请手动全选文本复制。';
 });
-fetch("https://api.github.com/repos/johnnyliat/IP-Checkup/releases/latest")
-  .then(r => r.ok ? r.json() : null)
-  .then(d => { if (d && /^v\d+\.\d+\.\d+$/.test(d.tag_name)) { VERSION = d.tag_name; CONFIRMED_LATEST = true; render(); } })
-  .catch(() => {});
 render();
 </script>
 </body>

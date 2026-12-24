@@ -16,7 +16,7 @@
 | 共享情况 | 精确 IP 搜索（产品与社区线索）、IPLark 目标代理活动、Layer3 sharing 字段 | proxycheck.io 设备估计、MaxMind User Count（付费，或经 MeowVPS 聚合页读到时）；无当期证据写未知 |
 | C 段同段环境 | 1ms.dog C 段画像、Layer3 proxy_map | IPLark、IPGeolocation 网段页（静态直读）、CleanIP、Net.Coffee 热度 |
 
-## 来源降级表（fork 版新增，2026-12-25 连查 11 个 IP 实测）
+## 来源降级表（v1.8 调查经验）
 
 实测：GreyNoise 社区接口 11/11 触发限流，威胁检测类长期缺口；AbuseIPDB 网页偶发验证码拦截。按表降级，不在同一入口反复消耗：
 
@@ -24,7 +24,7 @@
 | --- | --- | --- | --- |
 | 举报 | AbuseIPDB | StopForumSpam、SANS ISC、Net.Coffee 名单汇总 | 主源被验证码/限流拦时直接换备源；备源无目标级结果则标注举报类未覆盖，不写成零举报 |
 | 黑名单 | Spamhaus、Scamalytics 外部名单 | 1ms.dog、Net.Coffee DNSBL 汇总 | 任一体系读到目标级结果即可；转述类只算一份证据 |
-| 威胁检测 | GreyNoise | AlienVault OTX | GreyNoise 限流先换 OTX；两者都无有效记录时标注「威胁检测类未覆盖」，**不因此封顶评价把握**（举报、黑名单、专项代理三类齐全时把握可为高）；90 分护栏中的三类体系可用举报+黑名单+专项代理满足 |
+| 威胁检测 | GreyNoise | AlienVault OTX | GreyNoise 限流先换 OTX；两者都无有效记录时标注「威胁检测类未覆盖」，覆盖与把握按 [EVIDENCE.md](EVIDENCE.md) 计算 |
 | 专项代理 | Layer3 Intel | OpenResProxy（经 Scamalytics）、IP2Location、proxycheck.io | 两套独立专项一致才作类型实证；单套标记只作倾向 |
 | 登记/路由 | RDAP、RIPEstat | 注册机构 WHOIS、HE BGP、bgp.tools | 骨架层不可降级为综合站标签；读不到保留缺口 |
 
@@ -260,4 +260,3 @@ MXToolbox 需交互，未确认可读性，只作信誉争议时的补充尝试�
 
 - Max Intel `maxintel.org/ip.html?q={IP}`：聚合查询加工具目录，一页汇集多源结果与 90+ 外部工具直达入口，适合发现新来源和快速总览；它是转述聚合，不是独立情报来源，结论仍回原始来源核实。状态：已验证可读（2026-12-23，交互浏览器）。
 - 发现清单外的新工具时，先确认：能否真查到目标 IP 并读到实际字段、数据来自哪里、是单 IP/网段/ASN 级、是否已有来源的二次聚合、是否免费或需密钥、是否有时间信息。确认有真实增量再使用，不因网站数量多就堆进报告。
-
