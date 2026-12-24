@@ -7,8 +7,10 @@
 
 <p align="center">
   <strong>给 AI 一个 IP，让它自己查、自己判断、把底细讲明白。</strong><br>
-  专注公网 IPv4 验货 · 零安装 · 零配置 · 零密钥
+  专注公网 IP 验货（IPv4 为主，IPv6 三层） · 零安装 · 零配置 · 零密钥
 </p>
+
+> **Fork 自用版（v1.8.0-laobai）**：fork 自 [johnnyliat/IP-Checkup](https://github.com/johnnyliat/IP-Checkup) 上游 v1.7.2，基于 2026-12-25 连查 11 个 IP 的实测做自用优化：来源降级表（GreyNoise 限流/AbuseIPDB 验证码的备源与把握规则）、分数锚点案例库、批量验货模式、共享维度并入画像、CF 盾等平台体验提醒口径、IPv6 支持。方法论与模板骨架与上游一致，改动见各文件「fork 版新增」标注。原项目使用说明见下。
 
 <p align="center">
   <a href="https://johnnyliat.github.io/IP-Checkup/"><strong>🚀 在线生成验货指令</strong></a>

@@ -16,6 +16,18 @@
 | 共享情况 | 精确 IP 搜索（产品与社区线索）、IPLark 目标代理活动、Layer3 sharing 字段 | proxycheck.io 设备估计、MaxMind User Count（付费，或经 MeowVPS 聚合页读到时）；无当期证据写未知 |
 | C 段同段环境 | 1ms.dog C 段画像、Layer3 proxy_map | IPLark、IPGeolocation 网段页（静态直读）、CleanIP、Net.Coffee 热度 |
 
+## 来源降级表（fork 版新增，2026-12-25 连查 11 个 IP 实测）
+
+实测：GreyNoise 社区接口 11/11 触发限流，威胁检测类长期缺口；AbuseIPDB 网页偶发验证码拦截。按表降级，不在同一入口反复消耗：
+
+| 情报类别 | 主源 | 备源 | 降级规则 |
+| --- | --- | --- | --- |
+| 举报 | AbuseIPDB | StopForumSpam、SANS ISC、Net.Coffee 名单汇总 | 主源被验证码/限流拦时直接换备源；备源无目标级结果则标注举报类未覆盖，不写成零举报 |
+| 黑名单 | Spamhaus、Scamalytics 外部名单 | 1ms.dog、Net.Coffee DNSBL 汇总 | 任一体系读到目标级结果即可；转述类只算一份证据 |
+| 威胁检测 | GreyNoise | AlienVault OTX | GreyNoise 限流先换 OTX；两者都无有效记录时标注「威胁检测类未覆盖」，**不因此封顶评价把握**（举报、黑名单、专项代理三类齐全时把握可为高）；90 分护栏中的三类体系可用举报+黑名单+专项代理满足 |
+| 专项代理 | Layer3 Intel | OpenResProxy（经 Scamalytics）、IP2Location、proxycheck.io | 两套独立专项一致才作类型实证；单套标记只作倾向 |
+| 登记/路由 | RDAP、RIPEstat | 注册机构 WHOIS、HE BGP、bgp.tools | 骨架层不可降级为综合站标签；读不到保留缺口 |
+
 一个维度有数据，不代表其他维度也完成了调查。弱证据（综合站标签、论坛帖、样本统计）或来源冲突时，再找一个独立体系对照；同上游的多个展示只算一份证据。
 
 ## 一、地址注册与资源归属
