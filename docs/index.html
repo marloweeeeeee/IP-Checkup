@@ -35,6 +35,8 @@
 <textarea id="ip" rows="3" autocomplete="off" spellcheck="false" placeholder="公网 IPv4 或 IPv6，可粘贴多行"></textarea>
 <div class="hint" id="hint" aria-live="polite">多个地址用换行、空格或逗号分隔，自动去重。本页不发送、不保存你输入的地址。</div>
 
+<label style="margin-top:14px"><input type="checkbox" id="detail" style="width:auto;margin:0 6px 0 0">详细报告</label>
+<div class="hint">默认精简，多个地址自动分榜。详细模式补充选档依据和来源明细。</div>
 <label for="out" style="margin-top:18px">生成的调用文本 <span class="hint" id="ver"></span></label>
 <textarea id="out" rows="6" readonly></textarea>
 <button id="copy" disabled>复制全文</button>
@@ -45,7 +47,8 @@
 
 <script>
 "use strict";
-const VERSION = "v2.0";
+const VERSION = "v2.1";
+const detail = document.getElementById('detail');
 const ipEl = document.getElementById('ip');
 const outEl = document.getElementById('out');
 const hintEl = document.getElementById('hint');
@@ -104,10 +107,17 @@ function render() {
   }
   if (!ips.size) return;
   hintEl.textContent = '已识别 ' + ips.size + ' 个地址，发送前请核对。';
-  outEl.value = 'IP：' + [...ips].join('\n') + '\n完整读取并执行 https://raw.githubusercontent.com/marloweeeeeee/IP-Checkup/main/AUDIT.md\n确认读到文末 END IP-Checkup v2.0。逐个联网核验，按中文模板给出证据、缺口和复算过程。无法读取全文或联网时请说明，勿猜测。';
+  const format = detail.checked
+    ? '输出详细报告，批量先按地址族分榜，再逐个展开'
+    : '单个给精简验货单，多个按地址族分榜';
+  outEl.value = 'IP：' + [...ips].join('\n') +
+    '\n完整读取并执行 https://raw.githubusercontent.com/marloweeeeeee/IP-Checkup/main/AUDIT.md' +
+    '\n确认读到文末 END IP-Checkup ' + VERSION + '。逐个联网核验，' + format +
+    '。无法读取全文或联网时请说明，勿猜测。';
   copyBtn.disabled = false;
 }
 ipEl.addEventListener('input', render);
+detail.addEventListener('change', render);
 copyBtn.addEventListener('click', async () => {
   let ok = false;
   try { await navigator.clipboard.writeText(outEl.value); ok = true; }

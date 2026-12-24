@@ -24,7 +24,7 @@
 | --- | --- | --- | --- |
 | 举报 | AbuseIPDB | StopForumSpam、SANS ISC、Net.Coffee 名单汇总 | 主源被验证码/限流拦时直接换备源；备源无目标级结果则标注举报类未覆盖，不写成零举报 |
 | 黑名单 | Spamhaus、Scamalytics 外部名单 | 1ms.dog、Net.Coffee DNSBL 汇总 | 任一体系读到目标级结果即可；转述类只算一份证据 |
-| 威胁检测 | GreyNoise | AlienVault OTX | GreyNoise 限流先换 OTX；两者都无有效记录时标注「威胁检测类未覆盖」，覆盖与把握按 [EVIDENCE.md](EVIDENCE.md) 计算 |
+| 威胁检测 | GreyNoise | AlienVault OTX | GreyNoise 限流先换 OTX；两者都无有效记录时标注「威胁检测类未覆盖」，证据充分性与把握按 [EVIDENCE.md](EVIDENCE.md) 计算 |
 | 专项代理 | Layer3 Intel | OpenResProxy（经 Scamalytics）、IP2Location、proxycheck.io | 两套独立专项一致才作类型实证；单套标记只作倾向 |
 | 登记/路由 | RDAP、RIPEstat | 注册机构 WHOIS、HE BGP、bgp.tools | 骨架层不可降级为综合站标签；读不到保留缺口 |
 
